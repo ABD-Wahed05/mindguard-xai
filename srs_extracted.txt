@@ -1,0 +1,815 @@
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+ 
+SOFTWARE REQUIREMENTS 
+SPECIFICATION 
+XAI-Based Mental Health Risk Prediction System 
+Explainable AI  |  Machine Learning  |  Mental Wellness Screening 
+ 
+ 
+Field 
+Details 
+Document Title 
+Software Requirements Specification (SRS) 
+Project Name 
+XAI-Based Mental Health Risk Prediction System 
+Version 
+1.0 
+Date 
+Tue Mar 03 2026 
+Status 
+Final Draft 
+Classification 
+Confidential – Internal Use Only 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+1. Introduction 
+ 
+1.1 Purpose 
+This Software Requirements Specification (SRS) document defines the functional and 
+non-functional requirements for the XAI-Based Mental Health Risk Prediction System. The system 
+leverages machine learning models with explainability layers to screen individuals for depression, 
+anxiety, and burnout risk levels — classifying them as Low, Moderate, or High risk — while 
+maintaining full transparency through SHAP and LIME explanations. 
+This document is intended for developers, data scientists, QA engineers, UI/UX designers, and 
+project stakeholders. 
+1.2 Scope 
+The system, referred to as MindGuard-XAI, is a web-based mental health risk screening platform 
+that: 
+•​
+Collects structured survey-based input capturing psychological and lifestyle factors. 
+•​
+Applies trained ML models (Logistic Regression, Random Forest, XGBoost) to classify risk. 
+•​
+Provides SHAP/LIME-based explanations for each prediction. 
+•​
+Displays interactive dashboards with feature importance visualizations. 
+•​
+Maintains data anonymity and ethical safeguards throughout. 
+The system does NOT serve as a clinical diagnosis tool. It is a screening aid for self-assessment 
+and practitioner support. 
+1.3 Definitions, Acronyms & Abbreviations 
+Term 
+Definition 
+XAI 
+Explainable Artificial Intelligence — AI methods that make model 
+decisions interpretable 
+SHAP 
+SHapley Additive exPlanations — a game-theoretic approach to feature 
+attribution 
+LIME 
+Local Interpretable Model-agnostic Explanations — local surrogate 
+model explainability 
+ML 
+Machine Learning 
+XGBoost 
+Extreme Gradient Boosting — a high-performance ensemble learning 
+algorithm 
+API 
+Application Programming Interface 
+REST 
+Representational State Transfer — a web service architectural style 
+JWT 
+JSON Web Token — a stateless authentication mechanism 
+SRS 
+Software Requirements Specification 
+FR 
+Functional Requirement 
+NFR 
+Non-Functional Requirement 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+ 
+1.4 References 
+•​
+IEEE Std 830-1998: IEEE Recommended Practice for Software Requirements 
+Specifications 
+•​
+SHAP Documentation: https://shap.readthedocs.io 
+•​
+LIME Documentation: https://lime-ml.readthedocs.io 
+•​
+WHO Mental Health Action Plan 2013–2030 
+•​
+GDPR (EU) 2016/679 — Data protection and privacy regulations 
+1.5 Document Overview 
+Section 2 provides overall system description. Section 3 covers functional requirements. Section 4 
+covers non-functional requirements. Section 5 details system architecture. Section 6 covers data 
+requirements. Section 7 addresses external interface requirements. Section 8 covers ethical and 
+compliance requirements. 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+2. Overall System Description 
+ 
+2.1 Product Perspective 
+MindGuard-XAI is a standalone web application with a Python-based ML backend and a 
+React-based frontend. It integrates with no third-party health record systems by default but exposes 
+REST APIs for optional integration. The system is self-contained and can be deployed on cloud 
+infrastructure (AWS/GCP/Azure) or on-premises. 
+2.2 Product Functions 
+The primary functions of the system are: 
+1.​ User registration and authenticated session management. 
+2.​ Guided survey intake for psychological and lifestyle data collection. 
+3.​ ML-based risk classification (Low / Moderate / High). 
+4.​ SHAP-based global feature importance visualization. 
+5.​ LIME-based local per-prediction explanation generation. 
+6.​ Interactive result dashboard with downloadable PDF reports. 
+7.​ Admin panel for model monitoring, retraining triggers, and audit logs. 
+8.​ Anonymized data storage with consent management. 
+2.3 User Classes and Characteristics 
+User Class 
+Description 
+Technical Level 
+End User (Individual) 
+Persons self-assessing mental health risk via 
+survey. 
+Non-technical 
+Mental Health Practitioner 
+Professionals reviewing screening results for 
+patients. 
+Moderate 
+System Administrator 
+Manages users, models, and system health. 
+Technical 
+Data Scientist 
+Retrains models, evaluates drift, updates 
+features. 
+High 
+Auditor 
+Reviews ethical compliance and prediction 
+logs. 
+Moderate 
+ 
+2.4 Operating Environment 
+•​
+Backend: Python 3.10+, FastAPI, scikit-learn, XGBoost, SHAP, LIME 
+•​
+Frontend: React 18+, TypeScript, Recharts / Plotly.js, TailwindCSS 
+•​
+Database: PostgreSQL 14+ (structured data), Redis (caching/sessions) 
+•​
+ML Storage: MLflow for model registry and versioning 
+•​
+Deployment: Docker + Kubernetes; NGINX reverse proxy; HTTPS enforced 
+•​
+Minimum Browser Support: Chrome 110+, Firefox 110+, Edge 110+, Safari 16+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+2.5 Design and Implementation Constraints 
+•​
+All ML models must produce probability scores alongside class labels. 
+•​
+SHAP explanations must be generated within 3 seconds per prediction. 
+•​
+No personally identifiable information (PII) shall be stored in model inputs. 
+•​
+The system must clearly communicate it is not a diagnostic tool. 
+•​
+Model accuracy must be validated before deployment (min. 80% F1 score). 
+2.6 Assumptions and Dependencies 
+•​
+Survey data is self-reported and may contain noise/bias. 
+•​
+Users provide truthful, informed responses. 
+•​
+The system depends on Python ML libraries being actively maintained. 
+•​
+Training datasets are anonymized and ethically sourced. 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+3. Functional Requirements 
+ 
+3.1 User Authentication & Authorization 
+FR-AUTH-01: User Registration 
+The system shall allow users to register with email, password, and optional demographic data (age 
+range, occupation category). Passwords must be hashed using bcrypt with a minimum cost factor of 
+12. 
+FR-AUTH-02: Login & Session Management 
+The system shall authenticate users via JWT access tokens (15-minute expiry) and refresh tokens 
+(7-day expiry). Failed login attempts exceeding 5 in 10 minutes shall trigger a temporary lockout. 
+FR-AUTH-03: Role-Based Access Control 
+The system shall enforce RBAC with roles: End User, Practitioner, Admin, Data Scientist. Each role 
+shall have strictly defined permissions enforced at the API gateway layer. 
+FR-AUTH-04: Password Reset 
+The system shall support secure password reset via time-limited email tokens (valid for 30 minutes). 
+3.2 Survey & Data Collection 
+FR-SURVEY-01: Survey Questionnaire 
+The system shall present a structured survey of 20–30 questions covering: 
+•​
+Emotional well-being (e.g., frequency of sadness, hopelessness) 
+•​
+Workload intensity (hours worked, deadline pressure, workload balance) 
+•​
+Sleep patterns (average hours, insomnia frequency, sleep quality rating) 
+•​
+Stress levels (perceived stress scale items) 
+•​
+Social support (availability of support network, loneliness measures) 
+•​
+Physical activity and relaxation habits 
+FR-SURVEY-02: Survey Validation 
+Each survey field shall be validated for completeness and range. The system shall prevent 
+submission of incomplete surveys and provide inline error messages. 
+FR-SURVEY-03: Survey History 
+Authenticated users shall be able to view their past survey submissions and track risk score 
+changes over time with trend visualizations. 
+3.3 ML Risk Prediction Engine 
+FR-ML-01: Model Inference 
+Upon survey submission, the system shall invoke the prediction pipeline and return a risk 
+classification (Low / Moderate / High) along with probability scores for each class. 
+FR-ML-02: Multi-Model Ensemble 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+The system shall support three underlying models: Logistic Regression, Random Forest, and 
+XGBoost. The default prediction shall use the XGBoost model (highest validated accuracy). The 
+admin panel shall allow switching the active model. 
+FR-ML-03: Feature Preprocessing 
+The prediction pipeline shall include a preprocessing layer that handles: label encoding of 
+categorical inputs, standard scaling of numerical inputs, and handling of missing values via median 
+imputation. 
+FR-ML-04: Model Versioning 
+All models shall be versioned via MLflow. The active model version shall be logged with each 
+prediction record for reproducibility. 
+3.4 Explainability Module 
+FR-XAI-01: SHAP Global Explanations 
+The system shall compute and display global SHAP feature importance plots showing the top 10 
+contributing features across the dataset. Visualizations shall include summary plots (bee-swarm) 
+and bar charts. 
+FR-XAI-02: SHAP Local Explanations 
+For each individual prediction, the system shall generate a SHAP waterfall or force plot showing 
+how each input feature contributed (positively or negatively) to that specific prediction outcome. 
+FR-XAI-03: LIME Local Explanations 
+The system shall additionally generate LIME-based local explanations as a secondary explainability 
+method, displaying the top feature weights in a horizontal bar chart with plain-language labels. 
+FR-XAI-04: Plain Language Summary 
+Alongside technical SHAP/LIME visuals, the system shall generate a plain-language explanation 
+(2–4 sentences) describing the key factors behind the prediction, suitable for non-technical users. 
+3.5 Dashboard & Reporting 
+FR-DASH-01: Results Dashboard 
+Post-prediction, users shall see a results dashboard containing: risk level badge (color-coded), 
+confidence score bar, SHAP force plot, LIME explanation chart, feature contribution table, and a 
+disclaimer statement. 
+FR-DASH-02: Trend Visualization 
+The dashboard shall show a time-series chart of risk scores over multiple assessments for returning 
+users. 
+FR-DASH-03: PDF Report Export 
+Users shall be able to download a PDF report summarizing their survey responses, prediction 
+result, and explanation visualizations. 
+FR-DASH-04: Admin Analytics Dashboard 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+Admins shall have access to an analytics dashboard showing: prediction distribution across risk 
+levels, model performance metrics (accuracy, F1, AUC-ROC), daily active users, survey completion 
+rates, and feature drift indicators. 
+3.6 Model Management (Admin / Data Scientist) 
+FR-MODEL-01: Model Retraining Trigger 
+The system shall provide an interface to trigger model retraining jobs with new data. Retraining shall 
+run asynchronously with progress notifications via email/webhook. 
+FR-MODEL-02: Model Evaluation 
+Before promoting a new model version to production, the system shall automatically evaluate it 
+against a held-out validation set and display performance metrics for comparison. 
+FR-MODEL-03: A/B Testing 
+The system shall support shadow-mode A/B testing to compare model versions on live traffic 
+without impacting user-facing predictions. 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+4. Non-Functional Requirements 
+ 
+4.1 Performance 
+Metric 
+Requirement 
+Survey Submission → Prediction Response 
+< 2 seconds (P95) 
+SHAP Explanation Generation 
+< 3 seconds per prediction 
+LIME Explanation Generation 
+< 5 seconds per prediction 
+Dashboard Page Load (First Contentful 
+Paint) 
+< 1.5 seconds 
+API Throughput 
+> 500 concurrent requests 
+System Uptime SLA 
+99.5% monthly 
+ 
+4.2 Scalability 
+•​
+The backend shall be horizontally scalable via container orchestration (Kubernetes). 
+•​
+The ML inference service shall support auto-scaling based on CPU utilization (> 70% 
+triggers scale-out). 
+•​
+Database read replicas shall be configurable for high-read workloads. 
+4.3 Security 
+•​
+All data in transit shall be encrypted using TLS 1.2+. 
+•​
+All data at rest shall be encrypted using AES-256. 
+•​
+API endpoints shall enforce rate limiting (100 requests/minute per user). 
+•​
+SQL injection, XSS, and CSRF protections shall be implemented at all input points. 
+•​
+Secrets (API keys, DB credentials) shall be managed via environment variables or a secrets 
+manager (e.g., HashiCorp Vault). 
+•​
+Security headers (HSTS, CSP, X-Frame-Options) shall be set on all HTTP responses. 
+4.4 Reliability & Availability 
+•​
+The system shall implement health-check endpoints for liveness and readiness probes. 
+•​
+Automatic retry logic (3 retries with exponential backoff) shall be applied to ML inference 
+calls. 
+•​
+Database backups shall be taken daily with 30-day retention. 
+•​
+Graceful degradation: if SHAP/LIME service is unavailable, predictions shall still be returned 
+with a notice that explanations are temporarily unavailable. 
+4.5 Maintainability 
+•​
+All backend code shall follow PEP 8 standards with type hints. 
+•​
+Test coverage shall be maintained at a minimum of 80% (unit + integration). 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+•​
+All API endpoints shall be documented via OpenAPI/Swagger 3.0. 
+•​
+Code shall be version-controlled in Git with protected main/production branches. 
+4.6 Usability 
+•​
+The survey shall be completable in under 10 minutes. 
+•​
+The UI shall be accessible per WCAG 2.1 Level AA standards. 
+•​
+Explanations shall use jargon-free language suitable for an 8th-grade reading level. 
+•​
+The system shall be responsive across desktop, tablet, and mobile screen sizes. 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+5. System Architecture 
+ 
+5.1 High-Level Architecture 
+The system follows a layered microservices architecture with the following major components: 
+Layer 
+Component 
+Technology 
+Presentation 
+React Web Application 
+React 18, TypeScript, TailwindCSS, 
+Plotly.js 
+API Gateway 
+REST API Gateway 
+FastAPI, NGINX, JWT Auth 
+Middleware 
+Core Services 
+Auth Service 
+FastAPI, PostgreSQL, bcrypt, JWT 
+Core Services 
+Survey Service 
+FastAPI, PostgreSQL, Pydantic 
+validation 
+Core Services 
+Prediction Service 
+FastAPI, scikit-learn, XGBoost 
+Core Services 
+Explainability Service 
+FastAPI, SHAP, LIME 
+Core Services 
+Report Service 
+FastAPI, ReportLab / WeasyPrint 
+Data Layer 
+Relational Database 
+PostgreSQL 14 
+Data Layer 
+Cache / Session Store 
+Redis 
+ML Infrastructure 
+Model Registry 
+MLflow 
+ML Infrastructure 
+Training Pipeline 
+Python, pandas, scikit-learn 
+Monitoring 
+Logging & Metrics 
+Prometheus, Grafana, ELK Stack 
+ 
+5.2 Data Flow 
+9.​ User submits survey via React frontend. 
+10.​Frontend sends POST /api/v1/survey/submit with JWT bearer token. 
+11.​API Gateway validates JWT, forwards to Survey Service. 
+12.​Survey Service validates, preprocesses, and stores the submission. 
+13.​Survey Service emits a prediction request to Prediction Service. 
+14.​Prediction Service loads the active model from MLflow registry, infers risk class and 
+probabilities. 
+15.​Prediction result is sent to Explainability Service. 
+16.​Explainability Service computes SHAP values and LIME weights asynchronously. 
+17.​All results are stored in PostgreSQL and returned to the frontend. 
+18.​Frontend renders the results dashboard with interactive charts. 
+5.3 ML Pipeline Architecture 
+5.3.1 Training Pipeline 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+•​
+Data ingestion from anonymized CSV/DB sources. 
+•​
+Preprocessing: encoding, scaling, imputation, train/val/test split (70/15/15). 
+•​
+Model training: Logistic Regression, Random Forest, XGBoost with hyperparameter tuning 
+via GridSearchCV/Optuna. 
+•​
+Evaluation: Accuracy, F1 (macro), AUC-ROC, confusion matrix. 
+•​
+Model serialization and registration to MLflow. 
+5.3.2 Inference Pipeline 
+•​
+Load active model version from MLflow registry. 
+•​
+Apply identical preprocessing pipeline (saved as sklearn Pipeline object). 
+•​
+Generate class probabilities and final risk label. 
+•​
+Pass input + model to SHAP TreeExplainer (for tree models) or KernelExplainer. 
+•​
+Generate LIME LimeTabularExplainer for local explanation. 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+6. Data Requirements 
+ 
+6.1 Survey Input Features 
+Feature Name 
+Type 
+Range / Options 
+Description 
+emotional_exhaustion 
+Integer 
+0–10 
+Self-rated emotional 
+exhaustion level 
+anxiety_frequency 
+Ordinal 
+Never/Rarely/Sometim
+es/Often/Always 
+Frequency of anxiety 
+episodes 
+depressive_thoughts 
+Ordinal 
+Never/Rarely/Sometim
+es/Often/Always 
+Frequency of depressive 
+thinking 
+sleep_hours_avg 
+Float 
+0–12 
+Average nightly sleep 
+hours 
+sleep_quality 
+Integer 
+1–5 
+Self-rated sleep quality 
+insomnia_days_per_wee
+k 
+Integer 
+0–7 
+Days/week with insomnia 
+symptoms 
+work_hours_per_day 
+Float 
+0–18 
+Average working hours per 
+day 
+workload_pressure 
+Integer 
+1–10 
+Perceived workload 
+pressure 
+work_life_balance 
+Integer 
+1–5 
+Self-rated work-life balance 
+social_support_score 
+Integer 
+1–10 
+Perceived availability of 
+social support 
+loneliness_score 
+Integer 
+1–10 
+Self-rated loneliness level 
+physical_activity_days 
+Integer 
+0–7 
+Days/week of physical 
+activity 
+stress_level 
+Integer 
+0–10 
+Overall perceived stress 
+level 
+motivation_level 
+Integer 
+1–5 
+Self-rated motivation and 
+energy 
+coping_ability 
+Integer 
+1–5 
+Perceived ability to cope 
+with stress 
+ 
+6.2 Target Variable 
+Label 
+Class Code 
+Description 
+Low Risk 
+0 
+No significant indicators of mental health deterioration. 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+Label 
+Class Code 
+Description 
+Moderate Risk 
+1 
+Some concerning indicators; monitoring and self-care 
+recommended. 
+High Risk 
+2 
+Multiple significant indicators; professional consultation 
+strongly advised. 
+ 
+6.3 Database Schema Overview 
+Table 
+Key Columns 
+Purpose 
+users 
+id, email_hash, role, created_at 
+Anonymized user accounts 
+survey_submissions 
+id, user_id, submitted_at, 
+feature_vector (JSON) 
+Raw survey responses 
+predictions 
+id, submission_id, 
+model_version, risk_label, 
+probabilities (JSON) 
+ML prediction results 
+explanations 
+id, prediction_id, shap_values 
+(JSON), lime_weights (JSON) 
+XAI explanation data 
+model_registry 
+id, model_name, version, metrics 
+(JSON), promoted_at 
+Model versions metadata 
+audit_logs 
+id, user_id, action, timestamp, 
+ip_hash 
+Compliance audit trail 
+consent_records 
+id, user_id, consent_type, 
+granted_at, withdrawn_at 
+GDPR consent tracking 
+ 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+7. External Interface Requirements 
+ 
+7.1 REST API Endpoints 
+Method 
+Endpoint 
+Auth 
+Description 
+POST 
+/api/v1/auth/register 
+None 
+Create new user account 
+POST 
+/api/v1/auth/login 
+None 
+Login and receive JWT 
+tokens 
+POST 
+/api/v1/auth/refresh 
+Refresh Token 
+Refresh access token 
+POST 
+/api/v1/survey/submit 
+JWT 
+Submit a survey for prediction 
+GET 
+/api/v1/survey/history 
+JWT 
+Retrieve past submissions 
+GET 
+/api/v1/predictions/{id} 
+JWT 
+Get prediction result by ID 
+GET 
+/api/v1/explanations/{prediction_id} 
+JWT 
+Get SHAP/LIME explanations 
+GET 
+/api/v1/reports/{prediction_id}/pdf 
+JWT 
+Download PDF report 
+GET 
+/api/v1/admin/metrics 
+Admin JWT 
+System-wide prediction 
+metrics 
+POST 
+/api/v1/admin/models/retrain 
+Data Scientist 
+JWT 
+Trigger model retraining 
+GET 
+/api/v1/admin/models 
+Admin JWT 
+List all model versions 
+PUT 
+/api/v1/admin/models/{version}/prom
+ote 
+Admin JWT 
+Set active model version 
+GET 
+/api/v1/health 
+None 
+Liveness/readiness health 
+check 
+ 
+7.2 User Interface Requirements 
+•​
+The web app shall use a consistent design system (TailwindCSS component library). 
+•​
+SHAP plots shall be rendered as interactive SVG/Canvas charts using Plotly.js. 
+•​
+Risk level badges: Green (Low), Amber (Moderate), Red (High). 
+•​
+The survey shall support keyboard-only navigation. 
+•​
+All chart elements shall include ARIA labels for screen reader accessibility. 
+7.3 Communication Interfaces 
+•​
+All API communication shall use HTTPS (TLS 1.2+) with JSON payloads. 
+•​
+WebSocket support for real-time progress updates during async operations (retraining, PDF 
+generation). 
+•​
+Email notifications via SMTP or transactional email service (SendGrid / SES). 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+8. Ethical & Compliance Requirements 
+ 
+8.1 Ethical Safeguards 
+Requirement 
+Implementation 
+Non-diagnostic Disclaimer 
+Every prediction page shall prominently display a disclaimer: 
+system is for screening only, not clinical diagnosis. 
+Informed Consent 
+Users shall be presented with a clear consent form before first 
+survey; consent must be explicitly granted. 
+Data Anonymization 
+No names, contact details, or direct identifiers shall be stored in 
+prediction records. 
+Data Minimization 
+Only survey features required for prediction shall be collected; 
+no unnecessary metadata. 
+Right to Erasure 
+Users shall be able to request full deletion of their data (GDPR 
+Article 17). 
+Bias Monitoring 
+Model performance shall be regularly audited across 
+demographic segments for fairness. 
+Transparency 
+Model type, version, and training data description shall be 
+publicly disclosed in a model card. 
+Safe Messaging 
+High-risk results shall include mental health resources and 
+professional consultation guidance. 
+ 
+8.2 Data Privacy & Regulatory Compliance 
+•​
+The system shall comply with GDPR (EU) 2016/679 for EU users. 
+•​
+Data processing shall follow the principles of lawfulness, fairness, and transparency. 
+•​
+A Data Protection Impact Assessment (DPIA) shall be conducted before deployment. 
+•​
+All consent events shall be logged with timestamps for audit purposes. 
+•​
+Third-party data sharing shall require explicit user consent. 
+8.3 AI Transparency (Model Card) 
+A publicly accessible model card shall document: 
+•​
+Model architecture, training data description, and intended use cases. 
+•​
+Model performance metrics across overall and demographic subgroups. 
+•​
+Known limitations and out-of-scope use cases. 
+•​
+Contact information for reporting issues or biases. 
+ 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+9. Appendix 
+ 
+9.1 Risk Classification Logic 
+The risk classification uses XGBoost's softmax output. The predicted class is the argmax of the 
+3-class probability vector. Thresholds: 
+Risk Level 
+Condition 
+Recommended Action 
+Low (0) 
+High probability class = 0 
+Continue healthy habits; optional periodic 
+reassessment. 
+Moderate (1) 
+High probability class = 1 
+Consider stress management techniques; 
+follow-up in 2 weeks. 
+High (2) 
+High probability class = 2 
+Seek professional mental health 
+consultation promptly. 
+ 
+9.2 Technology Stack Summary 
+Category 
+Technology 
+Version 
+Backend Framework 
+FastAPI 
+0.110+ 
+ML Core 
+scikit-learn 
+1.4+ 
+Gradient Boosting 
+XGBoost 
+2.0+ 
+SHAP Explanations 
+SHAP 
+0.45+ 
+LIME Explanations 
+LIME 
+0.2+ 
+Data Processing 
+pandas, NumPy 
+2.0+ / 1.26+ 
+Model Registry 
+MLflow 
+2.10+ 
+Database ORM 
+SQLAlchemy + Alembic 
+2.0+ 
+Authentication 
+python-jose (JWT) 
+3.3+ 
+Password Hashing 
+passlib (bcrypt) 
+1.7+ 
+Task Queue 
+Celery + Redis 
+5.3+ 
+Frontend 
+React + TypeScript 
+18+ / 5+ 
+Styling 
+TailwindCSS 
+3.4+ 
+Charts 
+Plotly.js / Recharts 
+Latest 
+Containerization 
+Docker + Kubernetes 
+Latest stable 
+CI/CD 
+GitHub Actions 
+Latest 
+Monitoring 
+Prometheus + Grafana 
+Latest stable 
+Version 1.0  |  ConfidentialPage  
+XAI Mental Health Risk Prediction SystemSoftware Requirements Specification 
+ 
+9.3 Revision History 
+Version 
+Date 
+Author 
+Changes 
+1.0 
+Tue Mar 03 2026 
+Project Team 
+Initial SRS — complete first draft based on 
+XAI Mental Health system abstract. 
+ 
+ 
+End of Document — MindGuard-XAI SRS v1.0 
+Version 1.0  |  ConfidentialPage  

@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+scikit-learn
+xgboost
+shap
+lime
+pandas
+numpy
+SQLAlchemy
+alembic
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+pydantic
+requests
+psycopg2-binary
